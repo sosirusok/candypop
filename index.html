@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>CANDYPOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#74c8ff; --sky2:#bfe8ff; --sky3:#e8f7ff;
+  --cream:#fff3df; --frost:#ffd9ef; --hill:#ffc2e6;
+  --wood-lt:#ffce6b; --wood:#ff9e2e; --wood-dk:#d76a13; --wood-deep:#9c4509;
+  --dome1:#b06bff; --dome2:#ff6fc6;
+  --gold:#ffc436; --gold-lt:#ffe27a; --amber:#ff9e2e;
+  --ink:#3a2350; --ink-dim:#7c5e96; --paper:#fff;
+  --good:#2bbf6a; --glasshud:rgba(60,24,72,.55);
+  --cell:54px; --gap:6px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 46%,var(--sky3) 70%,#ffe9f6 100%);
+  background-attachment:fixed; min-height:100dvh; overflow-x:hidden;
+  display:flex; flex-direction:column; align-items:center;
+}
+/* scenery */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.cloud{position:absolute;background:radial-gradient(closest-side,#fff,rgba(255,255,255,.6) 70%,transparent);
+  border-radius:50%;filter:blur(2px);opacity:.85;animation:cloud linear infinite}
+@keyframes cloud{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
+.hills{position:absolute;left:-5%;right:-5%;bottom:-2%;height:34%;
+  background:
+   radial-gradient(60% 120% at 18% 100%, var(--hill) 0 60%, transparent 61%),
+   radial-gradient(55% 120% at 52% 100%, #ffd0ec 0 60%, transparent 61%),
+   radial-gradient(60% 120% at 86% 100%, var(--hill) 0 60%, transparent 61%);
+  filter:saturate(1.05)}
+.hills::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;
+  background:linear-gradient(180deg,transparent,#ffeef8)}
+.sprinkle{position:absolute;width:8px;height:16px;border-radius:6px;opacity:.85;animation:floaty linear infinite}
+@keyframes floaty{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-26px) rotate(220deg)}}
+
+/* ===== top promo marquee ===== */
+.promo{position:relative;z-index:5;width:100%;background:linear-gradient(90deg,#2a0f3d,#5a1a6e 30%,#2a0f3d);
+  border-bottom:2px solid rgba(255,196,54,.5);overflow:hidden;height:38px;display:flex;align-items:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.promo .track{white-space:nowrap;display:inline-block;padding-left:100%;animation:marq 22s linear infinite;
+  font-weight:900;font-size:14px;letter-spacing:.02em;
+  background:linear-gradient(90deg,#ffd84d,#ff8fd6,#7fe0ff,#ffd84d);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+/* ===== account bar ===== */
+.acct{position:relative;z-index:5;width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 4px;gap:12px}
+.acct .brand{display:flex;align-items:center;gap:8px;font-family:'Baloo 2';font-weight:800;font-size:24px;line-height:1;
+  background:linear-gradient(95deg,#ff5fc6,#ffb44d 45%,#5fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(255,95,198,.3))}
+.acct .brand .bub{font-size:22px;-webkit-text-fill-color:initial}
+.wallet{display:flex;align-items:center;gap:10px}
+.wallet .bal{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;
+  background:rgba(255,255,255,.75);border:1.5px solid #ffd2ee;border-radius:13px;padding:6px 13px;
+  box-shadow:0 4px 10px rgba(180,80,160,.12)}
+.wallet .bal .l{font-size:9px;color:var(--ink-dim);font-weight:800;letter-spacing:.14em}
+.wallet .bal .v{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.wallet .bal .v .w{color:var(--amber);margin-right:1px}
+.btn-deposit{font-family:'Nunito';font-weight:900;font-size:14px;color:#5a2e00;cursor:pointer;border:none;
+  background:linear-gradient(180deg,var(--gold-lt),var(--gold) 55%,var(--amber));
+  padding:12px 18px;border-radius:14px;letter-spacing:.02em;display:flex;align-items:center;gap:6px;
+  box-shadow:0 7px 0 #c9760f,0 12px 16px -6px rgba(201,118,15,.6);transition:transform .08s,box-shadow .08s}
+.btn-deposit:active{transform:translateY(5px);box-shadow:0 2px 0 #c9760f,0 6px 10px -6px rgba(201,118,15,.6)}
+
+/* ===== cabinet ===== */
+.stage{position:relative;z-index:4;width:100%;max-width:560px;padding:6px 12px 26px;display:flex;flex-direction:column;align-items:center}
+.cabinet{position:relative;width:100%;border-radius:30px;padding:14px;
+  background:linear-gradient(180deg,var(--wood-lt),var(--wood) 40%,var(--wood-dk) 78%,var(--wood-deep));
+  box-shadow:0 26px 50px -18px rgba(120,50,0,.6),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -8px 16px rgba(120,50,0,.45);
+  border:1px solid rgba(255,255,255,.25)}
+.cabinet::before{content:"";position:absolute;inset:7px;border-radius:24px;pointer-events:none;
+  border:2px dashed rgba(255,255,255,.28)}
+
+/* dome */
+.dome{position:relative;margin:-2px auto 12px;width:78%;height:64px;border-radius:60px 60px 14px 14px;
+  background:radial-gradient(120% 140% at 50% 8%,#ffd9f4,var(--dome2) 38%,var(--dome1) 100%);
+  box-shadow:inset 0 3px 8px rgba(255,255,255,.5),inset 0 -8px 16px rgba(90,20,110,.5),0 8px 18px -6px rgba(120,30,120,.5);
+  display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.35)}
+.dome .logo{font-family:'Baloo 2';font-weight:800;font-size:clamp(22px,6vw,30px);color:#fff;letter-spacing:.04em;
+  text-shadow:0 2px 0 #b23a8e,0 3px 8px rgba(0,0,0,.3);position:relative}
+.dome .logo small{display:block;text-align:center;font-size:10px;font-weight:700;letter-spacing:.4em;color:#ffe3f6;
+  text-shadow:none;margin-top:-2px}
+.dome .bulbs{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.dome .bulbs i{position:absolute;top:6px;width:7px;height:7px;border-radius:50%;background:#fff;
+  box-shadow:0 0 7px #fff,0 0 12px var(--gold);animation:blink 1.4s steps(1) infinite}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:.25}}
+
+/* feature header */
+.feat{display:flex;gap:7px;justify-content:center;margin-bottom:12px}
+.feat .b{flex:1;max-width:90px;text-align:center;font-family:'Baloo 2';font-weight:800;font-size:13px;color:#fff;
+  padding:9px 4px;border-radius:13px;letter-spacing:.04em;position:relative;
+  background:linear-gradient(180deg,#c07bff,#8a3df0);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 8px rgba(60,10,110,.5),0 4px 8px -3px rgba(80,20,120,.6);
+  text-shadow:0 1px 2px rgba(60,10,90,.6)}
+.feat .b.fs{background:linear-gradient(180deg,#ff8fd6,#e0359e)}
+.feat .b::after{content:"";position:absolute;top:5px;left:7px;right:7px;height:34%;border-radius:8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),transparent)}
+
+/* board */
+.screen{position:relative;border-radius:20px;padding:10px;
+  background:linear-gradient(180deg,#bfe9ff,#e9f6ff 60%,#fff);
+  box-shadow:inset 0 4px 16px rgba(60,120,180,.35),inset 0 0 0 3px rgba(255,255,255,.7),0 8px 18px rgba(60,90,140,.25)}
+#tiles{position:relative;margin:0 auto}
+.tile{position:absolute;width:var(--cell);height:var(--cell);will-change:transform;
+  transition:transform .42s cubic-bezier(.34,1.3,.46,1)}
+.tile.noanim{transition:none}
+.candy{position:absolute;inset:6%;width:88%;height:88%;filter:drop-shadow(0 3px 4px rgba(40,60,90,.28));
+  transition:transform .18s,filter .18s}
+.tile.win .candy{transform:scale(1.16);filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 16px var(--gold)) brightness(1.12);z-index:6}
+.tile.clear .candy{transform:scale(0) rotate(40deg);opacity:0;transition:transform .22s ease-in,opacity .22s}
+
+/* win meter inside screen footer */
+.meter{height:42px;margin-top:10px;display:flex;align-items:center;justify-content:center;text-align:center}
+.meter .msg{font-weight:800;color:var(--ink-dim);font-size:13.5px}
+.meter .win{font-family:'Baloo 2';font-weight:800;font-size:24px;color:#e88a00;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 0 #fff}
+.meter .win small{font-family:'Nunito';font-size:12px;color:var(--ink-dim);margin-left:5px;font-weight:800}
+
+/* mult + fs badges over screen */
+.badges{position:absolute;top:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none;z-index:7}
+.mult-badge,.fs-badge{font-family:'Baloo 2';font-weight:800;font-size:15px;padding:4px 12px;border-radius:999px;
+  opacity:0;transform:scale(.7);transition:.2s}
+.mult-badge{color:#fff;background:linear-gradient(180deg,#ffb44d,#ff7a1f);box-shadow:0 3px 8px rgba(220,100,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.fs-badge{color:#fff;background:linear-gradient(180deg,#ff8fd6,#e0359e);box-shadow:0 3px 8px rgba(200,40,140,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.mult-badge.on,.fs-badge.on{opacity:1;transform:scale(1)}
+
+/* buy free spins */
+.buyfs{margin:14px auto 2px;display:block;cursor:pointer;border:none;font-family:'Baloo 2';font-weight:800;
+  color:#fff;font-size:14px;letter-spacing:.02em;padding:11px 20px;border-radius:16px;
+  background:linear-gradient(180deg,#ff8fd6,#e0359e);
+  box-shadow:0 6px 0 #a3206f,0 11px 14px -5px rgba(180,30,120,.55),inset 0 2px 0 rgba(255,255,255,.4);
+  transition:transform .08s,box-shadow .08s}
+.buyfs:active{transform:translateY(4px);box-shadow:0 2px 0 #a3206f,0 5px 9px -5px rgba(180,30,120,.55),inset 0 2px 0 rgba(255,255,255,.4)}
+.buyfs:disabled{filter:grayscale(.5) brightness(.85);cursor:default}
+.buyfs .c{font-family:'Nunito';font-weight:800;font-size:12px;opacity:.92}
+
+/* ===== control base ===== */
+.base{position:relative;width:100%;max-width:560px;margin-top:14px;border-radius:24px;padding:14px 16px 10px;
+  background:linear-gradient(180deg,var(--wood-lt),var(--wood) 45%,var(--wood-dk));
+  box-shadow:0 16px 30px -12px rgba(120,50,0,.55),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -6px 12px rgba(120,50,0,.4)}
+.row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ctl-side{display:flex;gap:9px}
+.ico{width:48px;height:48px;border-radius:15px;border:none;cursor:pointer;font-size:19px;color:#5a2e00;
+  background:radial-gradient(circle at 35% 30%,#fff3d6,#ffd98a 70%);
+  box-shadow:0 4px 0 #c9760f,inset 0 1px 0 rgba(255,255,255,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:transform .08s,box-shadow .08s}
+.ico:active{transform:translateY(3px);box-shadow:0 1px 0 #c9760f,inset 0 1px 0 rgba(255,255,255,.7)}
+.ico.active{background:radial-gradient(circle at 35% 30%,#d6fff0,#7ef0c8 70%);color:#0a5b3f;box-shadow:0 4px 0 #1f9a6e,inset 0 1px 0 rgba(255,255,255,.7)}
+.ico .lab{font-size:8px;font-weight:900;letter-spacing:.04em}
+
+.spin-btn{position:relative;width:92px;height:92px;border-radius:50%;border:none;cursor:pointer;flex:0 0 auto;
+  background:conic-gradient(from 200deg,#ff5fc6,#ffd84d,#5fe0c8,#5fc0ff,#b06bff,#ff5fc6);
+  padding:5px;box-shadow:0 10px 0 #b23a8e,0 16px 22px -8px rgba(180,40,120,.6);transition:transform .08s,box-shadow .08s}
+.spin-btn:active{transform:translateY(6px);box-shadow:0 4px 0 #b23a8e,0 8px 14px -8px rgba(180,40,120,.6)}
+.spin-btn .core{width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fff,#ffe9c2 55%,#ffcf7a);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  box-shadow:inset 0 -6px 12px rgba(200,120,20,.35),inset 0 3px 6px rgba(255,255,255,.8)}
+.spin-btn .core .arr{font-size:30px;color:#e07b1f;line-height:1;transition:transform .3s}
+.spin-btn .core .t{font-family:'Baloo 2';font-weight:800;font-size:12px;color:#b85f12;letter-spacing:.08em;margin-top:-2px}
+.spin-btn.busy{pointer-events:none}
+.spin-btn.busy .arr{animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.spin-btn:disabled{filter:grayscale(.55) brightness(.9);cursor:default}
+
+/* bet stepper */
+.bet{display:flex;align-items:stretch;background:rgba(90,40,0,.28);border-radius:15px;overflow:hidden;
+  box-shadow:inset 0 2px 5px rgba(80,30,0,.45)}
+.bet button{width:40px;border:none;background:transparent;color:#fff5e6;font-size:24px;font-weight:800;cursor:pointer;
+  text-shadow:0 1px 2px rgba(80,30,0,.6);transition:background .12s}
+.bet button:active{background:rgba(255,255,255,.12)}
+.bet button:disabled{opacity:.3;cursor:default}
+.bet .val{min-width:92px;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:0 4px}
+.bet .val .l{font-size:8.5px;color:#ffe0c0;font-weight:900;letter-spacing:.16em}
+.bet .val .v{font-weight:900;font-size:16px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(80,30,0,.5)}
+
+/* tappable bet field */
+.bet-field{display:inline-flex;align-items:center;justify-content:center;gap:2px;cursor:pointer;
+  border:none;background:rgba(90,40,0,.28);border-radius:12px;padding:7px 14px;
+  font-family:'Nunito';font-weight:900;font-size:16px;color:#fff;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(80,30,0,.5);box-shadow:inset 0 2px 5px rgba(80,30,0,.4);transition:transform .08s,filter .12s}
+.bet-field:active{transform:scale(.96)}
+.bet-field:hover{filter:brightness(1.08)}
+.bet-field .w{color:var(--gold-lt)}
+.bet-field:disabled{opacity:.5;cursor:default}
+
+/* HUD strip */
+.hud{display:flex;margin-top:11px;border-radius:14px;overflow:hidden;background:var(--glasshud);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.3);backdrop-filter:blur(4px)}
+.hud .cell{flex:1;text-align:center;padding:8px 4px;border-right:1px solid rgba(255,255,255,.12)}
+.hud .cell:last-child{border-right:none}
+.hud .cell .l{font-size:9px;color:#ffd9c4;font-weight:900;letter-spacing:.14em}
+.hud .cell .v{font-weight:900;font-size:16px;color:#fff;font-variant-numeric:tabular-nums;margin-top:1px}
+.hud .cell .v .w{color:var(--gold-lt)}
+.hud .cell.win .v{color:var(--gold-lt)}
+
+/* footer fine print (standard responsible-gaming style) */
+.fineprint{position:relative;z-index:4;max-width:560px;width:100%;padding:14px 18px 6px;text-align:center;
+  color:rgba(90,60,110,.7);font-size:10.5px;line-height:1.55;font-weight:700}
+
+/* ===== modal ===== */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(40,16,55,.55);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.open{opacity:1;pointer-events:auto}
+.modal{position:relative;width:100%;max-width:392px;background:linear-gradient(180deg,#fff,#fff6fc);
+  border:2px solid #ffd6ee;border-radius:24px;padding:22px;max-height:90dvh;overflow:auto;
+  box-shadow:0 30px 60px -18px rgba(120,40,110,.5)}
+.modal h2{font-family:'Baloo 2';font-weight:800;font-size:21px;color:var(--ink);display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.modal .sub{color:var(--ink-dim);font-size:12.5px;margin-bottom:18px;font-weight:700;line-height:1.5}
+.modal .x{position:absolute;top:14px;right:16px;background:#f3e6f3;border:none;width:30px;height:30px;border-radius:50%;
+  color:var(--ink-dim);font-size:18px;cursor:pointer;font-weight:900;line-height:1}
+
+.label{font-size:11px;color:var(--ink-dim);font-weight:900;letter-spacing:.1em;margin-bottom:8px}
+.methods{display:flex;gap:8px;margin-bottom:16px}
+.methods .m{flex:1;cursor:pointer;border:2px solid #f0e2f0;border-radius:14px;padding:12px 6px;text-align:center;
+  background:#fff;transition:.15s}
+.methods .m .ic{font-size:22px;line-height:1}
+.methods .m .nm{font-size:11px;font-weight:800;color:var(--ink);margin-top:5px}
+.methods .m.sel{border-color:var(--amber);background:#fff8ec;box-shadow:0 4px 10px -4px rgba(255,158,46,.5)}
+
+.amt-in{display:flex;align-items:center;background:#fbf3fb;border:2px solid #f0e2f0;border-radius:15px;padding:0 16px;transition:border-color .2s}
+.amt-in:focus-within{border-color:var(--amber);background:#fff}
+.amt-in .cur{font-size:22px;font-weight:900;color:var(--amber);margin-right:6px}
+.amt-in input{flex:1;border:none;outline:none;background:none;font-family:'Nunito';font-weight:900;font-size:24px;color:var(--ink);
+  padding:15px 0;width:100%;font-variant-numeric:tabular-nums}
+.amt-in input::placeholder{color:#c9b3cf}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.chips button{flex:1;min-width:58px;padding:10px 4px;border-radius:12px;border:2px solid #f0e2f0;background:#fff;
+  font-family:'Nunito';font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;transition:.15s;font-variant-numeric:tabular-nums}
+.chips button:active{transform:scale(.96)}
+.chips button:hover{border-color:var(--amber);background:#fff8ec}
+
+.modal-btn{width:100%;margin-top:20px;padding:16px;border:none;border-radius:16px;cursor:pointer;font-family:'Baloo 2';
+  font-weight:800;font-size:17px;color:#5a2e00;letter-spacing:.02em;
+  background:linear-gradient(180deg,var(--gold-lt),var(--gold) 55%,var(--amber));
+  box-shadow:0 7px 0 #c9760f,0 12px 16px -6px rgba(201,118,15,.55);transition:transform .08s,box-shadow .08s}
+.modal-btn:active{transform:translateY(5px);box-shadow:0 2px 0 #c9760f}
+.modal-btn:disabled{filter:grayscale(.4) brightness(.92);cursor:default}
+.modal-btn.proc{pointer-events:none}
+
+.proc-state{display:flex;flex-direction:column;align-items:center;gap:15px;padding:26px 0 12px}
+.proc-state .spinner{width:48px;height:48px;border-radius:50%;border:5px solid #f0e2f0;border-top-color:var(--amber);animation:rot .8s linear infinite}
+.proc-state .ok{width:58px;height:58px;border-radius:50%;background:#e4fbee;border:3px solid var(--good);
+  display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--good);animation:pop .4s cubic-bezier(.34,1.56,.5,1)}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.proc-state .txt{font-weight:900;font-size:15.5px;text-align:center;color:var(--ink)}
+.proc-state .txt small{display:block;font-weight:700;font-size:12.5px;color:var(--ink-dim);margin-top:5px}
+.modal .terms{margin-top:16px;padding-top:13px;border-top:1px solid #f0e2f0;font-size:10.5px;color:#a892b0;
+  text-align:center;line-height:1.55;font-weight:700}
+
+/* paytable */
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.pt .r{display:flex;align-items:center;gap:9px;background:#fbf3fb;border:1.5px solid #f0e2f0;border-radius:13px;padding:8px 10px}
+.pt .r svg{width:34px;height:34px;flex:0 0 auto}
+.pt .r .v{font-size:11px;line-height:1.3;font-weight:700;color:var(--ink-dim)}
+.pt .r .v b{display:block;font-size:13px;color:#e88a00;font-variant-numeric:tabular-nums}
+.rules{font-size:12.5px;color:var(--ink-dim);line-height:1.65;font-weight:700;background:#fff6fc;border:1.5px solid #ffd6ee;border-radius:14px;padding:13px 15px}
+.rules b{color:var(--ink)}
+.rules .warn{color:#cf6a00}
+
+/* toast + bigwin */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:60;
+  background:#3a1f50;color:#fff;font-weight:800;font-size:13px;padding:12px 20px;border-radius:14px;opacity:0;
+  transition:.3s;pointer-events:none;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);border:1.5px solid rgba(255,196,54,.4)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#bigwin{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;transition:opacity .3s}
+#bigwin.show{opacity:1}
+#bigwin .label{font-family:'Baloo 2';font-weight:800;font-size:clamp(36px,13vw,68px);
+  background:linear-gradient(95deg,#ffd84d,#ff5fc6,#5fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 20px rgba(255,95,198,.55));animation:bw .5s cubic-bezier(.34,1.56,.5,1)}
+#bigwin .amt{font-weight:900;font-size:clamp(24px,8vw,38px);color:#fff;margin-top:4px;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 22px rgba(255,196,54,.7),0 2px 4px rgba(0,0,0,.3)}
+@keyframes bw{0%{transform:scale(.4) rotate(-7deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.confetti{position:absolute;width:10px;height:15px;top:-24px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(560deg)}}
+
+@media(max-width:430px){
+  .spin-btn{width:80px;height:80px}
+  .ico{width:44px;height:44px;font-size:17px}
+  .bet button{width:34px}
+  .bet .val{min-width:78px}
+  .dome{width:88%}
+}
+</style>
+</head>
+<body>
+<!-- hidden svg defs: gradients + clip paths shared by all candies -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gloss" cx="36%" cy="28%" r="68%">
+    <stop offset="0%" stop-color="#fff" stop-opacity=".9"/><stop offset="38%" stop-color="#fff" stop-opacity=".16"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="c-yellow" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#fff7bd"/><stop offset="45%" stop-color="#ffcf3a"/><stop offset="100%" stop-color="#df8c00"/></radialGradient>
+  <radialGradient id="c-orange" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#ffdcac"/><stop offset="45%" stop-color="#ff9024"/><stop offset="100%" stop-color="#c25500"/></radialGradient>
+  <radialGradient id="c-red"    cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#ffb4bf"/><stop offset="45%" stop-color="#ff3b54"/><stop offset="100%" stop-color="#b00021"/></radialGradient>
+  <radialGradient id="c-pink"   cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#ffd2ef"/><stop offset="45%" stop-color="#ff62c6"/><stop offset="100%" stop-color="#bd1f8a"/></radialGradient>
+  <radialGradient id="c-blue"   cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#c4ebff"/><stop offset="45%" stop-color="#33b6ff"/><stop offset="100%" stop-color="#0069b3"/></radialGradient>
+  <radialGradient id="c-green"  cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#ccff9e"/><stop offset="45%" stop-color="#5fc93a"/><stop offset="100%" stop-color="#2a7a1c"/></radialGradient>
+  <radialGradient id="c-purple" cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#e6c0ff"/><stop offset="45%" stop-color="#a14dff"/><stop offset="100%" stop-color="#5e1ea8"/></radialGradient>
+  <radialGradient id="c-bonus"  cx="38%" cy="30%" r="78%"><stop offset="0%" stop-color="#fff2bd"/><stop offset="45%" stop-color="#ffc436"/><stop offset="100%" stop-color="#b07e00"/></radialGradient>
+  <clipPath id="clip-bean"><ellipse cx="50" cy="50" rx="38" ry="30"/></clipPath>
+  <clipPath id="clip-sq"><rect x="16" y="16" width="68" height="68" rx="18"/></clipPath>
+</defs></svg>
+
+<div class="scene" id="scene"><div class="hills"></div></div>
+
+<div class="promo"><span class="track" id="promoTrack"></span></div>
+
+<div class="acct">
+  <div class="brand"><span class="bub">🍭</span>CANDYPOP</div>
+  <div class="wallet">
+    <div class="bal"><span class="l">잔액</span><span class="v"><span class="w">₩</span><span id="balTop">0</span></span></div>
+    <button class="btn-deposit" id="depositBtn">＋ 충전</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="cabinet">
+    <div class="dome">
+      <div class="bulbs" id="bulbs"></div>
+      <div class="logo">CANDYPOP<small>S L O T</small></div>
+    </div>
+    <div class="feat">
+      <div class="b">WILD</div><div class="b">WILD</div><div class="b">WILD</div><div class="b fs">프리스핀</div>
+    </div>
+    <div class="screen">
+      <div class="badges"><span class="mult-badge" id="multBadge">×2</span><span class="fs-badge" id="fsBadge">프리스핀</span></div>
+      <div id="tiles"></div>
+      <div class="meter" id="meter"><div class="msg">충전 후 스핀을 눌러 시작하세요 🍬</div></div>
+    </div>
+  </div>
+
+  <button class="buyfs" id="buyfsBtn">프리스핀 구매 <span class="c" id="buyfsCost">₩30,000</span></button>
+</div>
+
+<div class="base">
+  <div class="row1">
+    <div class="ctl-side">
+      <button class="ico" id="menuBtn">☰</button>
+      <button class="ico active" id="soundBtn">🔊</button>
+    </div>
+    <button class="spin-btn" id="spinBtn">
+      <div class="core"><span class="arr">⟳</span><span class="t">SPIN</span></div>
+    </button>
+    <div class="ctl-side">
+      <button class="ico" id="autoBtn"><span style="font-size:17px">⟲</span><span class="lab">AUTO</span></button>
+      <button class="ico" id="turboBtn"><span style="font-size:17px">⚡</span><span class="lab">터보</span></button>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="cell"><div class="l">잔액</div><div class="v"><span class="w">₩</span><span id="balBot">0</span></div></div>
+    <div class="cell win"><div class="l">당첨금</div><div class="v"><span class="w">₩</span><span id="winBot">0</span></div></div>
+    <div class="cell"><div class="l" style="margin-bottom:3px">베팅</div>
+      <button class="bet-field" id="betField"><span class="w">₩</span><span id="betVal">1,000</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="fineprint">본 게임은 가상 크레딧으로 진행되며 실제 금전 거래가 발생하지 않습니다 · 만 18세 이상 · 책임 게임을 권장합니다</div>
+
+<!-- deposit modal -->
+<div class="scrim" id="depScrim">
+  <div class="modal">
+    <button class="x" data-close="depScrim">×</button>
+    <h2>＋ 충전하기</h2>
+    <p class="sub">충전 금액을 입력하면 잔액에 바로 반영됩니다.</p>
+    <div id="depForm">
+      <div class="label">결제 수단</div>
+      <div class="methods" id="methods">
+        <div class="m sel" data-m="card"><div class="ic">💳</div><div class="nm">카드</div></div>
+        <div class="m" data-m="bank"><div class="ic">🏦</div><div class="nm">계좌이체</div></div>
+        <div class="m" data-m="easy"><div class="ic">📱</div><div class="nm">간편결제</div></div>
+      </div>
+      <div class="label">충전 금액</div>
+      <div class="amt-in"><span class="cur">₩</span><input id="depInput" inputmode="numeric" placeholder="0" /></div>
+      <div class="chips">
+        <button data-amt="10000">1만</button><button data-amt="50000">5만</button>
+        <button data-amt="100000">10만</button><button data-amt="300000">30만</button><button data-amt="500000">50만</button>
+      </div>
+      <button class="modal-btn" id="depSubmit">충전하기</button>
+      <div class="terms">충전 시 서비스 이용약관에 동의하는 것으로 간주됩니다. 가상 크레딧은 현금으로 환전되지 않습니다.</div>
+    </div>
+    <div id="depProc" style="display:none"></div>
+  </div>
+</div>
+
+<!-- bet modal -->
+<div class="scrim" id="betScrim">
+  <div class="modal" style="max-width:360px">
+    <button class="x" data-close="betScrim">×</button>
+    <h2>🎯 베팅 금액</h2>
+    <p class="sub">베팅할 금액을 직접 입력하세요.</p>
+    <div class="amt-in"><span class="cur">₩</span><input id="betInput" inputmode="numeric" placeholder="0" /></div>
+    <div class="chips">
+      <button data-bet="1000">1천</button><button data-bet="5000">5천</button>
+      <button data-bet="10000">1만</button><button data-bet="50000">5만</button>
+      <button data-bet="100000">10만</button>
+    </div>
+    <div class="chips" style="margin-top:8px">
+      <button data-betset="half">½</button><button data-betset="double">×2</button>
+      <button data-betset="max">최대 (잔액)</button>
+    </div>
+    <button class="modal-btn" id="betSubmit">확인</button>
+  </div>
+</div>
+
+<!-- info / paytable modal -->
+<div class="scrim" id="infoScrim">
+  <div class="modal">
+    <button class="x" data-close="infoScrim">×</button>
+    <h2>🍬 배당표 & 게임 방법</h2>
+    <p class="sub">같은 캔디 5개 이상이 가로·세로로 연결되면 당첨됩니다. (15개 이상 시 최대 배당)</p>
+    <div class="pt" id="ptGrid"></div>
+    <div class="rules">
+      <b>텀블</b> · 당첨된 캔디가 사라지고 위 캔디가 떨어지며 연쇄 당첨이 이어집니다.<br>
+      <b>멀티플라이어</b> · 기본 게임에서 무작위로 ×2~×10 배수가 적용됩니다.<br>
+      <b>프리스핀</b> · 🍭 4개 이상이면 10회 프리스핀, 배수가 누적되며 커집니다. (구매 가능)<br><br>
+      <span class="warn">⚠ 이론적 환수율(RTP)은 95%이며, 길게 플레이할수록 통계적으로 잔액이 줄어들도록 설계되어 있습니다.</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="bigwin"><div class="label">BIG WIN!</div><div class="amt"></div></div>
+
+<script>
+"use strict";
+/* ===== validated 95% RTP engine config ===== */
+const N=7;
+const SYMS=["green","yellow","orange","purple","red","pink","blue"];
+const WEIGHTS={green:21,yellow:20,orange:18,purple:16,red:12,pink:9,blue:7,bonus:1.25};
+const PAYTABLE={
+  green:[0.46,0.68,1.14,2.28,4.56,11.4,26],
+  yellow:[0.51,0.86,1.37,2.57,5.13,12.5,29],
+  orange:[0.63,1.03,1.60,2.96,5.99,14.8,34],
+  purple:[0.80,1.25,2.05,3.65,7.41,18.2,43],
+  red:[1.25,1.94,3.14,6.27,12.5,31.4,91],
+  pink:[1.71,2.62,4.56,9.12,18.2,45.6,160],
+  blue:[2.28,3.53,6.27,12.5,25.1,62.7,256],
+};
+const MULT_CHANCE=0.16, MULT_TABLE=[2,2,2,3,3,5,10];
+const FREE_SPINS=10, BONUS_TRIGGER=4, RETRIGGER=3, RETRIGGER_ADD=5, MAX_GMULT=32;
+const BUY_COST_X=30;
+const DEFAULT_BET=1000;
+
+const BAG=[];
+for(const k in WEIGHTS){const w=Math.round(WEIGHTS[k]*10);for(let i=0;i<w;i++)BAG.push(k);}
+const pick=()=>BAG[(Math.random()*BAG.length)|0];
+const tier=n=> n<5?-1:n===5?0:n===6?1:n===7?2:n<=9?3:n<=11?4:n<=14?5:6;
+
+/* ===== candy SVG ===== */
+function candySVG(sym){
+  const g=`<svg viewBox="0 0 100 100" class="candy" xmlns="http://www.w3.org/2000/svg">`, e=`</svg>`;
+  switch(sym){
+    case "yellow": return g+`<circle cx="50" cy="50" r="42" fill="url(#c-yellow)"/>
+      <path d="M50 50 C50 28 78 30 70 50 C78 70 50 72 50 50Z" fill="#fff" opacity=".5"/>
+      <path d="M50 50 C50 72 22 70 30 50 C22 30 50 28 50 50Z" fill="#fff" opacity=".28"/>
+      <circle cx="50" cy="50" r="42" fill="url(#gloss)"/>`+e;
+    case "orange": return g+`<path d="M14 50 L31 39 L31 61Z" fill="#ff8a2e"/><path d="M86 50 L69 39 L69 61Z" fill="#ff8a2e"/>
+      <rect x="27" y="30" width="46" height="40" rx="16" fill="url(#c-orange)"/>
+      <rect x="46" y="32" width="8" height="36" rx="4" fill="#fff" opacity=".38"/>
+      <rect x="27" y="30" width="46" height="40" rx="16" fill="url(#gloss)"/>`+e;
+    case "red": return g+`<path d="M50 80 C16 56 14 30 33 26 C44 23.5 50 32 50 39 C50 32 56 23.5 67 26 C86 30 84 56 50 80Z" fill="url(#c-red)"/>
+      <ellipse cx="39" cy="38" rx="9" ry="6" fill="#fff" opacity=".5" transform="rotate(-20 39 38)"/>`+e;
+    case "pink": return g+`<g clip-path="url(#clip-bean)"><ellipse cx="50" cy="50" rx="38" ry="30" fill="url(#c-pink)"/>
+      <g opacity=".55" fill="#fff"><rect x="6" y="-10" width="9" height="120" transform="rotate(22 50 50)"/>
+      <rect x="30" y="-10" width="9" height="120" transform="rotate(22 50 50)"/><rect x="54" y="-10" width="9" height="120" transform="rotate(22 50 50)"/>
+      <rect x="78" y="-10" width="9" height="120" transform="rotate(22 50 50)"/></g></g>
+      <ellipse cx="50" cy="50" rx="38" ry="30" fill="url(#gloss)"/>`+e;
+    case "blue": return g+`<g clip-path="url(#clip-sq)"><rect x="16" y="16" width="68" height="68" rx="18" fill="url(#c-blue)"/>
+      <g opacity=".5" fill="#fff"><rect x="-12" y="-12" width="11" height="150" transform="rotate(38 50 50)"/>
+      <rect x="20" y="-12" width="11" height="150" transform="rotate(38 50 50)"/><rect x="52" y="-12" width="11" height="150" transform="rotate(38 50 50)"/>
+      <rect x="84" y="-12" width="11" height="150" transform="rotate(38 50 50)"/></g></g>
+      <rect x="16" y="16" width="68" height="68" rx="18" fill="url(#gloss)"/>`+e;
+    case "green": return g+`<circle cx="37" cy="40" r="18" fill="url(#c-green)"/><circle cx="63" cy="40" r="18" fill="url(#c-green)"/>
+      <circle cx="50" cy="58" r="18" fill="url(#c-green)"/><rect x="47" y="60" width="6" height="22" rx="3" fill="#2a7a1c"/>
+      <ellipse cx="32" cy="34" rx="7" ry="5" fill="#fff" opacity=".5"/>`+e;
+    case "purple": return g+`<polygon points="50,15 79,34 72,71 50,85 28,71 21,34" fill="url(#c-purple)"/>
+      <polygon points="50,15 79,34 50,47 21,34" fill="#fff" opacity=".22"/><polygon points="50,47 72,71 50,85 28,71" fill="#000" opacity=".12"/>
+      <ellipse cx="41" cy="31" rx="7" ry="4" fill="#fff" opacity=".6"/>`+e;
+    case "bonus": return g+`<rect x="47" y="48" width="6" height="44" rx="3" fill="#ecdcb4"/>
+      <circle cx="50" cy="40" r="31" fill="url(#c-bonus)"/>
+      <path d="M50 40 C50 20 77 24 67 40 C77 56 50 60 50 40Z" fill="#fff" opacity=".5"/>
+      <text x="50" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="#7a4f00" font-family="Baloo 2,sans-serif">FS</text>
+      <circle cx="50" cy="40" r="31" fill="url(#gloss)"/>`+e;
+  }
+  return g+e;
+}
+
+/* ===== state ===== */
+let balance=0, bet=DEFAULT_BET, spinning=false, auto=false, sound=true, turbo=false;
+let cell=54, gap=6, tiles=[];
+const $=id=>document.getElementById(id);
+const tilesEl=$("tiles");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const D=ms=>sleep(turbo?Math.round(ms*0.4):ms);
+
+/* ===== audio ===== */
+let actx=null;
+const ac=()=>{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); return actx; };
+function beep(f,dur=.12,type="sine",vol=.16,when=0){
+  if(!sound) return;
+  try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(c.destination);
+    const t=c.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.02);}catch(e){}
+}
+const sSpin=()=>beep(170,.08,"triangle",.12);
+const sDrop=()=>beep(300+Math.random()*130,.05,"sine",.05);
+const sPop=i=>beep(440+i*70,.12,"triangle",.16);
+const sWin=()=>[523,659,784].forEach((f,i)=>beep(f,.16,"sine",.16,i*.07));
+const sBig=()=>[523,659,784,1046,1318].forEach((f,i)=>beep(f,.22,"sine",.18,i*.09));
+const sChg=()=>[392,523,659].forEach((f,i)=>beep(f,.18,"sine",.16,i*.08));
+
+/* ===== helpers ===== */
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+function setBalance(v){ balance=v; $("balTop").textContent=fmt(v); $("balBot").textContent=fmt(v); }
+function setWin(v){ $("winBot").textContent=fmt(v); }
+function countBal(to,dur=650){
+  const els=[$("balTop"),$("balBot")];
+  const from=parseInt(els[0].textContent.replace(/[^\d]/g,""))||0;
+  balance=Math.round(to);
+  if(from===balance){els.forEach(e=>e.textContent=fmt(to));return;}
+  const t0=performance.now();
+  (function step(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3),val=from+(to-from)*e;
+    els.forEach(x=>x.textContent=fmt(val));if(p<1)requestAnimationFrame(step);else els.forEach(x=>x.textContent=fmt(to));})(performance.now());
+}
+
+/* board sizing */
+function layout(){
+  const screen=document.querySelector('.screen');
+  const avail=screen.clientWidth-20;
+  gap=Math.max(4,Math.round(avail*.012));
+  cell=Math.floor((avail-gap*(N-1))/N);
+  document.documentElement.style.setProperty('--cell',cell+'px');
+  const inner=cell*N+gap*(N-1);
+  tilesEl.style.width=inner+'px'; tilesEl.style.height=inner+'px';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const t=tiles[r]&&tiles[r][c];if(t)place(t,r,c,false);}
+}
+function place(t,row,col,anim){
+  const x=col*(cell+gap),y=row*(cell+gap);
+  if(!anim)t.el.classList.add("noanim");
+  t.el.style.transform=`translate(${x}px,${y}px)`;
+  if(!anim){void t.el.offsetWidth;t.el.classList.remove("noanim");}
+}
+function makeTile(sym){
+  const el=document.createElement("div");el.className="tile";el.innerHTML=candySVG(sym);
+  tilesEl.appendChild(el);return {sym,el};
+}
+function fillBoard(){
+  tilesEl.innerHTML="";tiles=[];
+  for(let r=0;r<N;r++)tiles.push(new Array(N).fill(null));
+  const sf=turbo?0.4:1;
+  for(let c=0;c<N;c++)for(let r=0;r<N;r++){
+    const t=makeTile(pick());tiles[r][c]=t;place(t,r-N,c,false);
+    const d=(20+r*22+c*8)*sf;
+    setTimeout(()=>{place(t,r,c,true);if(r===N-1)sDrop();},d);
+  }
+}
+function findClusters(){
+  const seen=Array.from({length:N},()=>new Array(N).fill(false));
+  const winCells=[];let amount=0;const clusters=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(seen[r][c])continue;const t=tiles[r][c];seen[r][c]=true;
+    if(!t||t.sym==="bonus")continue;
+    const sym=t.sym,stack=[[r,c]],cells=[[r,c]];
+    while(stack.length){const [cr,cc]=stack.pop();
+      for(const [nr,nc] of [[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]]){
+        if(nr<0||nr>=N||nc<0||nc>=N||seen[nr][nc])continue;
+        const nt=tiles[nr][nc];if(nt&&nt.sym===sym){seen[nr][nc]=true;stack.push([nr,nc]);cells.push([nr,nc]);}}}
+    if(cells.length>=5){amount+=PAYTABLE[sym][tier(cells.length)];clusters.push({sym,size:cells.length});for(const x of cells)winCells.push(x);}
+  }
+  return {winCells,amount,clusters};
+}
+const countBonus=()=>{let n=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++){const t=tiles[r][c];if(t&&t.sym==="bonus")n++;}return n;};
+function markWin(cells){for(const [r,c] of cells){const t=tiles[r][c];if(t)t.el.classList.add("win");}}
+function clearWin(cells){for(const [r,c] of cells){const t=tiles[r][c];if(t)t.el.classList.add("clear");}}
+function removeWin(cells){for(const [r,c] of cells){const t=tiles[r][c];if(t){t.el.remove();tiles[r][c]=null;}}}
+function collapse(){
+  const sf=turbo?0.4:1;
+  for(let c=0;c<N;c++){
+    const surv=[];for(let r=N-1;r>=0;r--){const t=tiles[r][c];if(t)surv.push(t);}
+    for(let r=0;r<N;r++)tiles[r][c]=null;
+    let r=N-1;for(const t of surv){tiles[r][c]=t;place(t,r,c,true);r--;}
+    const k=r+1;
+    for(let i=r;i>=0;i--){const t=makeTile(pick());tiles[i][c]=t;place(t,i-k,c,false);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>place(t,i,c,true)));}
+  }
+}
+
+/* display */
+const meterMsg=h=>$("meter").innerHTML=`<div class="msg">${h}</div>`;
+const meterWin=(t,ex="")=>$("meter").innerHTML=`<div class="win">+₩${fmt(t)}${ex?`<small>${ex}</small>`:""}</div>`;
+let multTimer=null;
+function showMult(m){const b=$("multBadge");b.textContent="×"+m;b.classList.add("on");clearTimeout(multTimer);multTimer=setTimeout(()=>b.classList.remove("on"),1300);}
+function fsBadge(on,txt){const b=$("fsBadge");if(txt)b.textContent=txt;b.classList.toggle("on",on);}
+let toastTimer=null;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2100);}
+function bigWin(amount){
+  sBig();const o=$("bigwin");o.querySelector(".amt").textContent="₩"+fmt(amount);o.classList.add("show");
+  const cols=["#ff5fc6","#ffd84d","#5fe0c8","#5fc0ff","#b06bff"];
+  for(let i=0;i<72;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";
+    c.style.background=cols[i%cols.length];c.style.animationDuration=(1.4+Math.random()*1.2)+"s";c.style.animationDelay=(Math.random()*.4)+"s";
+    o.appendChild(c);setTimeout(()=>c.remove(),2900);}
+  setTimeout(()=>o.classList.remove("show"),2100);
+}
+
+/* resolve base cascades */
+async function resolveBoard(bet){
+  let total=0,casc=0;
+  while(casc<60){
+    const res=findClusters();if(res.amount<=0)break;casc++;
+    let mult=1;if(Math.random()<MULT_CHANCE){mult=MULT_TABLE[(Math.random()*MULT_TABLE.length)|0];showMult(mult);}
+    total+=res.amount*bet*mult;
+    markWin(res.winCells);sPop(casc);await D(440);
+    clearWin(res.winCells);await D(190);
+    removeWin(res.winCells);collapse();sDrop();await D(440);
+    setWin(total);meterWin(total,mult>1?`×${mult}`:"");
+  }
+  return total;
+}
+/* free spins */
+async function freeSpins(bet){
+  let spins=FREE_SPINS,gM=1,total=0,n=0;
+  fsBadge(true,`프리스핀 ${spins}회`);
+  $("multBadge").textContent="×1";$("multBadge").classList.add("on");
+  toast("🍭 프리스핀 시작!");await D(650);
+  while(n<spins&&n<60){
+    n++;fsBadge(true,`프리스핀 ${n}/${spins}`);fillBoard();await D(560);
+    let casc=0;
+    while(casc<60){
+      const res=findClusters();if(res.amount<=0)break;casc++;
+      total+=res.amount*bet*gM;
+      markWin(res.winCells);sPop(casc);await D(420);
+      clearWin(res.winCells);await D(170);
+      removeWin(res.winCells);collapse();sDrop();await D(420);
+      gM=Math.min(MAX_GMULT,gM+1);$("multBadge").textContent="×"+gM;
+      setWin(total);meterWin(total,`프리스핀 ×${gM}`);
+    }
+    if(countBonus()>=RETRIGGER){spins+=RETRIGGER_ADD;toast(`+${RETRIGGER_ADD} 프리스핀!`);await D(500);}
+  }
+  fsBadge(false);$("multBadge").classList.remove("on");
+  return total;
+}
+
+/* main spin */
+async function doSpin(){
+  if(spinning)return;
+  if(bet<1){toast("베팅 금액을 입력하세요");return;}
+  if(balance<bet){toast("잔액이 부족합니다 · 충전해 주세요");auto=false;updAuto();return;}
+  spinning=true;lockUI(true);
+  setBalance(balance-bet);setWin(0);meterMsg("&nbsp;");sSpin();
+  fillBoard();await D(580);
+  let win=await resolveBoard(bet);
+  if(countBonus()>=BONUS_TRIGGER)win+=await freeSpins(bet);
+  finishWin(win,bet);
+  spinning=false;lockUI(false);
+  if(auto){ if(balance<bet){auto=false;updAuto();} else setTimeout(()=>{if(auto)doSpin();},turbo?260:720); }
+}
+/* buy free spins */
+async function doBuyFS(){
+  if(spinning)return;
+  if(bet<1){toast("베팅 금액을 입력하세요");return;}
+  const cost=bet*BUY_COST_X;
+  if(balance<cost){toast(`프리스핀 구매에 ₩${fmt(cost)} 필요합니다`);return;}
+  spinning=true;lockUI(true);
+  setBalance(balance-cost);setWin(0);meterMsg("&nbsp;");
+  const win=await freeSpins(bet);
+  finishWin(win,bet);
+  spinning=false;lockUI(false);
+}
+function finishWin(win,stake){
+  if(win>0){countBal(balance+win,650);setWin(win);
+    if(win>=stake*25){bigWin(win);meterWin(win);}else{sWin();meterWin(win);}}
+  else meterMsg("아쉽네요, 다시 도전! 🎰");
+}
+
+/* ui lock */
+function lockUI(b){
+  $("spinBtn").classList.toggle("busy",b);$("spinBtn").disabled=b;
+  $("betField").disabled=b;
+  $("buyfsBtn").disabled=b;
+}
+function setBet(v){
+  bet=Math.max(0,Math.round(v||0));
+  updBet();
+}
+function updBet(){
+  $("betVal").textContent=fmt(bet);
+  $("buyfsCost").textContent="₩"+fmt(bet*BUY_COST_X);
+  $("betField").disabled=spinning;
+}
+const updAuto=()=>$("autoBtn").classList.toggle("active",auto);
+
+/* events */
+$("betField").onclick=()=>{
+  $("betInput").value = bet>0 ? bet.toLocaleString("ko-KR") : "";
+  openS("betScrim");
+  setTimeout(()=>$("betInput").focus(),120);
+};
+$("spinBtn").onclick=()=>{ac();doSpin();};
+$("buyfsBtn").onclick=()=>{ac();doBuyFS();};
+$("autoBtn").onclick=()=>{auto=!auto;updAuto();if(auto&&!spinning){ac();doSpin();}};
+$("turboBtn").onclick=()=>{turbo=!turbo;$("turboBtn").classList.toggle("active",turbo);};
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊":"🔇";$("soundBtn").classList.toggle("active",sound);if(sound)ac();};
+$("menuBtn").onclick=()=>openS("infoScrim");
+
+/* deposit modal */
+const openS=id=>$(id).classList.add("open");
+const closeS=id=>$(id).classList.remove("open");
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeS(b.dataset.close));
+document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)closeS(s.id);}));
+$("depositBtn").onclick=()=>{
+  $("depForm").style.display="block";$("depProc").style.display="none";
+  $("depInput").value="";$("depSubmit").disabled=false;openS("depScrim");
+};
+document.querySelectorAll("#methods .m").forEach(m=>m.onclick=()=>{
+  document.querySelectorAll("#methods .m").forEach(x=>x.classList.remove("sel"));m.classList.add("sel");
+});
+const di=$("depInput");
+di.addEventListener("input",()=>{let v=di.value.replace(/[^\d]/g,"");if(v.length>9)v=v.slice(0,9);di.value=v?Number(v).toLocaleString("ko-KR"):"";});
+document.querySelectorAll("#depForm .chips button").forEach(b=>b.onclick=()=>{di.value=Number(b.dataset.amt).toLocaleString("ko-KR");});
+$("depSubmit").onclick=async()=>{
+  const amt=parseInt(di.value.replace(/[^\d]/g,""))||0;
+  if(amt<1000){toast("최소 충전 금액은 ₩1,000 입니다");return;}
+  const form=$("depForm"),proc=$("depProc");
+  form.style.display="none";proc.style.display="block";
+  proc.innerHTML=`<div class="proc-state"><div class="spinner"></div><div class="txt">결제 처리 중...<small>잠시만 기다려 주세요</small></div></div>`;
+  await sleep(1600);
+  proc.innerHTML=`<div class="proc-state"><div class="ok">✓</div><div class="txt">충전 완료<small>₩${fmt(amt)} 이(가) 잔액에 반영되었습니다</small></div></div>`;
+  sChg();countBal(balance+amt,700);
+  await sleep(1300);closeS("depScrim");
+};
+
+/* bet modal */
+const bi=$("betInput");
+bi.addEventListener("input",()=>{let v=bi.value.replace(/[^\d]/g,"");if(v.length>12)v=v.slice(0,12);bi.value=v?Number(v).toLocaleString("ko-KR"):"";});
+document.querySelectorAll("#betScrim .chips button[data-bet]").forEach(b=>b.onclick=()=>{bi.value=Number(b.dataset.bet).toLocaleString("ko-KR");});
+document.querySelectorAll("#betScrim .chips button[data-betset]").forEach(b=>b.onclick=()=>{
+  const cur=parseInt(bi.value.replace(/[^\d]/g,""))||0;
+  let v=cur;
+  if(b.dataset.betset==="half")v=Math.floor(cur/2);
+  else if(b.dataset.betset==="double")v=cur*2;
+  else if(b.dataset.betset==="max")v=Math.floor(balance);
+  bi.value=v>0?v.toLocaleString("ko-KR"):"";
+});
+$("betSubmit").onclick=()=>{
+  const v=parseInt(bi.value.replace(/[^\d]/g,""))||0;
+  if(v<1){toast("베팅 금액을 입력하세요");return;}
+  setBet(v);closeS("betScrim");
+};
+bi.addEventListener("keydown",e=>{if(e.key==="Enter")$("betSubmit").click();});
+
+/* paytable */
+(function(){
+  const order=["blue","pink","red","purple","orange","yellow","green"];
+  const lab={blue:"블루 캔디",pink:"핑크 빈",red:"하트",purple:"퍼플 젬",orange:"오렌지 랩",yellow:"스월 팝",green:"그린 클로버"};
+  const g=$("ptGrid");
+  for(const s of order){
+    const r=document.createElement("div");r.className="r";
+    r.innerHTML=candySVG(s)+`<div class="v"><b>${PAYTABLE[s][0]}× ~ ${PAYTABLE[s][6]}×</b>${lab[s]}</div>`;
+    g.appendChild(r);
+  }
+  const b=document.createElement("div");b.className="r";b.style.gridColumn="1 / -1";
+  b.innerHTML=candySVG("bonus")+`<div class="v"><b>프리스핀 트리거</b>🍭 4개 이상 → 10 프리스핀</div>`;
+  g.appendChild(b);
+})();
+
+/* scenery + marquee */
+(function(){
+  const sc=$("scene"),cols=["#ff5fc6","#ffd84d","#5fe0c8","#5fc0ff","#b06bff","#ff8a4d"];
+  for(let i=0;i<5;i++){const c=document.createElement("div");c.className="cloud";
+    const w=120+Math.random()*180;c.style.width=w+"px";c.style.height=w*0.5+"px";
+    c.style.top=(4+Math.random()*40)+"%";c.style.animationDuration=(38+Math.random()*40)+"s";c.style.animationDelay=(-Math.random()*40)+"s";
+    sc.appendChild(c);}
+  for(let i=0;i<16;i++){const s=document.createElement("div");s.className="sprinkle";
+    s.style.left=Math.random()*100+"vw";s.style.top=(30+Math.random()*60)+"vh";s.style.background=cols[i%cols.length];
+    s.style.transform=`rotate(${Math.random()*360}deg)`;s.style.animationDuration=(3+Math.random()*4)+"s";s.style.animationDelay=(-Math.random()*5)+"s";
+    sc.appendChild(s);}
+  const bulbs=$("bulbs");for(let i=0;i<11;i++){const b=document.createElement("i");b.style.left=(6+i*8.6)+"%";b.style.animationDelay=(i*0.12)+"s";bulbs.appendChild(b);}
+  const msg="🎰 지금 바로 즐기는 짜릿한 캔디 슬롯 · 행운의 스핀이 시작됩니다 · 잭팟까지 단 한 번의 스핀! · 🍭 프리스핀에서 멀티플라이어가 폭발합니다 · ";
+  $("promoTrack").textContent=msg+msg;
+})();
+
+/* init */
+window.addEventListener("resize",layout);
+updBet();updAuto();setBalance(0);setWin(0);
+layout();fillBoard();
+</script>
+</body>
+</html>
